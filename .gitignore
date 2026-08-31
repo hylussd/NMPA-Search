@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python (如果有 examples 脚本)
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# 临时文件
+/tmp/nmpa-*.png
+/tmp/snap*.txt
+/tmp/v*.txt
+/tmp/d*.txt
+/tmp/verify*.txt
