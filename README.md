@@ -1,6 +1,6 @@
-# NMPA-Search
+# NM-Search
 
-通过 [Tencent BrowserSkill](https://github.com/Tencent/BrowserSkill) 调用真实 Chrome 浏览器，查询 [国家药品监督管理局](https://www.nmpa.gov.cn/datasearch/home-index.html#category=ylqx) 数据查询系统的 14 个分类。
+通过 [Tencent BrowserSkill](https://github.com/Tencent/BrowserSkill) 调用真实 Chrome 浏览器，查询 [医疗器械查询](https://www.nmpa.gov.cn/datasearch/home-index.html#category=ylqx) 数据查询系统的 14 个分类。
 
 支持：
 - 医疗器械注册/备案（境内 + 进口）
@@ -42,7 +42,7 @@
 | 13 | 一次性使用医疗器械产品 | product | 注册证编号/备案号 / 注册人/备案人名称 / 产品名称 | E: 22 字段（合并）| 国械注准20183141667 |
 | 14 | 医疗器械网络交易服务第三方平台 | platform | 企业名称 / 网站名称 | F: 11 字段（含网站字段）| 北京京东叁佰陆拾度电子商务 |
 
-**实测状态**：9/14 分类 + 完整查询 + 详情 schema 验证通过；4 个"历史数据"分类（#2 #4 #6 #8）需要历史证号（已过期/已注销）才能实测，schema 推测跟对应"现行"分类相同（NMPA 政策：历史数据只是把已注销/过期的证号迁移到历史分类，字段不变）。
+**实测状态**：9/14 分类 + 完整查询 + 详情 schema 验证通过；4 个"历史数据"分类（#2 #4 #6 #8）需要历史证号（已过期/已注销）才能实测，schema 推测跟对应"现行"分类相同（NM 政策：历史数据只是把已注销/过期的证号迁移到历史分类，字段不变）。
 
 ---
 
@@ -64,7 +64,7 @@
 附件
 其他内容
 备注
-审批部门             ← 国家药品监督管理局 / XX 省药品监督管理局
+审批部门             ← NM 局 / XX 省局
 批准日期
 生效日期
 有效期至
@@ -262,7 +262,7 @@ bsk snapshot --session "$SID" | grep -E 'cell "'
 
 ## 时序硬规则（不要重新探索）
 
-1. **首屏渲染**：navigate 后 `wait-for-navigation --wait-until load` + `wait-ms 3000`（**不要用 `networkidle`，NMPA 有后台长轮询会超时**）
+1. **首屏渲染**：navigate 后 `wait-for-navigation --wait-until load` + `wait-ms 3000`（**不要用 `networkidle`，NM 有后台长轮询会超时**）
 2. **切分类后等**：`click` 切分类后 `wait-ms 3000`（**等 DOM 重渲染，否则 fill 填到上一个分类**）
 3. **查询后等 5s**：`click` 查询按钮后 `wait-for-navigation --wait-until load` + `wait-ms 5000`（**3s 不够，详情 ref 拿不到**）
 4. **详情页等 2s**：`click` 详情后 `wait-for-navigation --wait-until load` + `wait-ms 2000`（等 table 渲染）
@@ -275,21 +275,21 @@ bsk snapshot --session "$SID" | grep -E 'cell "'
 
 | 限制 | 原因 | 解决 |
 |---|---|---|
-| 4 个"历史数据"分类（#2 #4 #6 #8）未实测 | 需要"已过期/已注销"的真实证号 | 搜"已注销注册证 公告" 或访问 NMPA 历史数据子页面 |
+| 4 个"历史数据"分类（#2 #4 #6 #8）未实测 | 需要"已过期/已注销"的真实证号 | 搜"已注销注册证 公告" 或访问 NM 历史数据子页面 |
 | 生产企业（备案）#11 未实测 | 缺"京药监械生产备"格式的真实号 | 找"京药监械生产备" + 4 位区代码 + 8 位数字 |
 | 偶尔需要重新连接 Chrome 扩展 | daemon 长时间无活动 | 跑 `bsk doctor` 体检，按提示重连 |
-| 不支持批量查 | NMPA 数据查询一次只能一个查词 | 用并行 session 切多 tab 模拟批量 |
-| NMPA 偶尔改版 | 政府网站维护 | 重新跑一遍发现 selector 变化，更新 SKILL.md |
+| 不支持批量查 | NM 数据查询一次只能一个查词 | 用并行 session 切多 tab 模拟批量 |
+| NM 偶尔改版 | 政府网站维护 | 重新跑一遍发现 selector 变化，更新 SKILL.md |
 
 ---
 
 ## 数据源声明
 
-- **数据来源**：[国家药品监督管理局数据查询系统](https://www.nmpa.gov.cn/datasearch/home-index.html)
+- **数据来源**：[医疗器械数据查询系统](https://www.nmpa.gov.cn/datasearch/home-index.html)
 - **调用方式**：通过用户本机 Chrome 浏览器（共享登录态）经 Tencent BrowserSkill 桥接
-- **不缓存数据**：每次查询都实时从 NMPA 拉取，结果不落库
+- **不缓存数据**：每次查询都实时从 NM 拉取，结果不落库
 - **不修改数据**：纯只读查询，不写任何 POST/PUT/DELETE 请求
-- **公开数据**：NMPA 数据查询系统本身是政务公开服务
+- **公开数据**：NM 数据查询系统本身是政务公开服务
 
 ---
 
